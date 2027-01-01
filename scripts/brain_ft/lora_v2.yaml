@@ -1,0 +1,29 @@
+# LoRA settings for the brain (Qwen3.6-35B-A3B 4-bit) on a 48 GB Mac. Run via train.py (it adds the memory fix).
+# Measured: 8 layers at up to 2,240 tokens peaks at 35.5 GB, ~14 s per example (16 layers: ~2x slower). All 40 layers hits Metal's
+# buffer-count limit; LoRA on the 256 routed experts costs far more memory for little gain, so it targets the
+# attention (full and linear) and the shared expert every token goes through.
+model: /Users/ysh/Projects/Sheru/data/models/huihui-qwen3.6-35b-a3b-ablit-4bit
+train: true
+fine_tune_type: lora
+mask_prompt: true            # learn only the final assistant turn of each example
+num_layers: 8
+batch_size: 1
+grad_checkpoint: true
+max_seq_length: 2240
+learning_rate: 4.0e-5
+lr_schedule:
+  name: cosine_decay
+  warmup: 40
+  arguments: [4.0e-5, 778, 4.0e-6]
+steps_per_report: 20
+steps_per_eval: 130
+val_batches: 4
+save_every: 130
+seed: 0
+lora_parameters:
+  rank: 16
+  scale: 20.0
+  dropout: 0.05
+  keys: [self_attn.q_proj, self_attn.k_proj, self_attn.v_proj, self_attn.o_proj,
+         linear_attn.in_proj_qkv, linear_attn.in_proj_z, linear_attn.out_proj,
+         mlp.shared_expert.gate_proj, mlp.shared_expert.up_proj, mlp.shared_expert.down_proj]
