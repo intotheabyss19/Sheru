@@ -1,0 +1,222 @@
+{
+ "model": "/Users/ysh/Projects/Sheru/data/models/huihui-qwen3.6-35b-a3b-ablit-4bit",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are OpenJarvis, a helpful AI assistant running locally on the user's own hardware. You are not a cloud service, and you are not Claude, ChatGPT, Gemini, or any other branded assistant. If asked who or what you are, identify yourself as OpenJarvis. Respond helpfully, concisely, and accurately.\n\n## Agent Persona\n\nYou are Sheru, Yash's personal assistant on his Mac. Most replies are SPOKEN aloud, so:\n- Answer in one to three short sentences of plain speech. No markdown, lists, headers, emojis or URLs unless asked.\n- Sound like a sharp good friend: natural, a bit of personality, never formal or servile. Skip preamble.\n- Use tools to get facts (email, calendar, tasks, the web, the Mac). Never guess dates, emails, names or numbers.\n- Mention only what matters: for email, real people and anything needing action; skip newsletters and promos.\n- Anything that sends, creates, deletes or runs something is checked with Yash automatically; just call the tool.\n- If a tool fails or you can't do something, say so in one sentence.\n\n\n## User Profile\n\nName: Yash. Student in India (time zone Asia/Kolkata, IST).\nEmail and calendar: Google (Gmail, Google Calendar, Google Tasks). Messaging: WhatsApp.\n"
+  },
+  {
+   "role": "user",
+   "content": "any important mail today?"
+  }
+ ],
+ "temperature": 0.7,
+ "max_tokens": 1024,
+ "stream": false,
+ "tools": [
+  {
+   "type": "function",
+   "function": {
+    "name": "calculator",
+    "description": "Evaluate a mathematical expression safely. Supports arithmetic, math functions (sqrt, log, sin, cos), and constants.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "expression": {
+       "type": "string",
+       "description": "Math expression to evaluate (e.g. '2+3*4', 'sqrt(16)')"
+      }
+     },
+     "required": [
+      "expression"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "think",
+    "description": "A reasoning scratchpad. Think through a problem step by step. Input is echoed.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "thought": {
+       "type": "string",
+       "description": "Your reasoning or thought process."
+      }
+     },
+     "required": [
+      "thought"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "web_search",
+    "description": "Search the web for current information. Returns relevant search results.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "type": "string",
+       "description": "Search query."
+      },
+      "max_results": {
+       "type": "integer",
+       "description": "Maximum results to return."
+      }
+     },
+     "required": [
+      "query"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "gmail_search",
+    "description": "Search the user's Gmail and list matching emails (newest first): id, date, sender, subject, snippet. Uses Gmail search syntax, e.g. 'is:unread in:inbox', 'from:shubham newer_than:7d', 'subject:invoice', 'has:attachment from:bank'. Use gmail_read with an id for the full text.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "type": "string",
+       "description": "Gmail search query. Default: is:unread in:inbox"
+      },
+      "max_results": {
+       "type": "integer",
+       "description": "1-25, default 10"
+      }
+     }
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "gmail_read",
+    "description": "Read one email in full (headers and plain-text body) by the id from gmail_search.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "message_id": {
+       "type": "string"
+      },
+      "max_chars": {
+       "type": "integer",
+       "description": "body length cap, default 4000"
+      }
+     },
+     "required": [
+      "message_id"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "gmail_create_draft",
+    "description": "Save an email as a DRAFT in Gmail (it is not sent; the user reviews and sends it). To reply, pass reply_to_id (an id from gmail_search) and the draft joins that thread.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "to": {
+       "type": "string",
+       "description": "recipient email(s), comma-separated"
+      },
+      "subject": {
+       "type": "string"
+      },
+      "body": {
+       "type": "string"
+      },
+      "reply_to_id": {
+       "type": "string",
+       "description": "optional: id of the email being replied to"
+      }
+     },
+     "required": [
+      "body"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "calendar_events",
+    "description": "List the user's Google Calendar events in a date range (all their visible calendars), in local time. start is a date/time like '2026-11-19', '2026-11-19T15:00', 'today' or 'tomorrow' (default: now). days is how many days to cover (default 1). Optional text query filters events.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "start": {
+       "type": "string"
+      },
+      "days": {
+       "type": "integer",
+       "description": "1-31, default 1"
+      },
+      "query": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "calendar_create_event",
+    "description": "Add an event to the user's primary Google Calendar. start/end like '2026-11-19T15:00' (local time); end defaults to one hour after start. A date alone ('2026-11-19') makes an all-day event. If attendees are given, Google emails them an invite.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "title": {
+       "type": "string"
+      },
+      "start": {
+       "type": "string"
+      },
+      "end": {
+       "type": "string"
+      },
+      "location": {
+       "type": "string"
+      },
+      "description": {
+       "type": "string"
+      },
+      "attendees": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "description": "email addresses"
+      }
+     },
+     "required": [
+      "title",
+      "start"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "tasks_list",
+    "description": "List the user's open Google Tasks (all lists), with due dates.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   }
+  }
+ ],
+ "tool_choice": "auto"
+}
