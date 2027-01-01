@@ -39,6 +39,10 @@ speak a follow-up for ~6 s without the wake word. Say **"stop"** to cancel.
 - **Images:** "show me pictures of tigers"
 - **System:** "volume 40", "turn it up", "mute", "pause", "next song", "set a timer for five minutes",
   "what time is it", "what's on my clipboard", "go to github.com"
+- **Routines:** "start work" (opens your work apps, Work focus, volume) and "goodnight" (Sleep focus or Do Not
+  Disturb, dark mode, low volume, Low Power Mode if passwordless). Change them in `data/profile.json`:
+  `work_apps` (a list), `work_volume`, `work_focus`, `night_volume`, `night_focus`. Focus needs the
+  `Sheru Set Focus` shortcut (`docs/SHORTCUTS-INTEGRATION.md`).
 - **Anything harder:** "ask claude to …" or just ask — routes to Claude Code online, local 8B offline.
 
 ## Config (env vars)

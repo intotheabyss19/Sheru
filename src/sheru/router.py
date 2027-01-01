@@ -79,6 +79,10 @@ class Router:
         (re.compile(r"^(?:(?:cancel|scratch|forget|stop) that,?\s+(?:actually,?\s+|and\s+(?:then\s+)?)?|(?:no,?\s+)?(?:wait,?\s+)?(?:actually,?|i meant,?|i said,?|scratch that,?|instead,?)\s+)(.+)$"), "correction"),
         (re.compile(r"^(?:what can you do|what do you do|what are you capable of|help|what can i (?:say|ask))\b.*"), "help"),
         (re.compile(r"^(?:are you (?:listening|recording|there)|is recording (?:on|off)|what are you doing)\b.*"), "status"),
+        # ROUTINES — the WHOLE utterance must be the phrase, so "text mom goodnight" or "start work on the report"
+        # never fire. Above end_convo (which also knows "good night") and the generic 'start X' app-open rule.
+        (re.compile(r"^(?:start|begin)\s+(?:my\s+)?work(?:\s+(?:mode|day)|day)?(?:[,\s]+(?:now|sheru))*$"), "start_work"),
+        (re.compile(r"^(?:(?:thanks?|thank\s+you|cool|great|perfect)[,.\s]+)*good[\s-]?night(?:[,.\s]+(?:now|sheru))*$"), "goodnight"),
         (re.compile(r"^(?:stop|turn off|disable|pause)\s+recording\b.*|^stop saving\b.*"), "rec_off"),
         (re.compile(r"^(?:start|turn on|enable|resume)\s+recording\b.*"), "rec_on"),
         (re.compile(r"^(?:stop|pause|halt)\s+(?:the\s+|this\s+|that\s+|my\s+)?(?:music|song|playback|track|video|audio)\b.*$"), "media_pause"),
@@ -292,6 +296,10 @@ class Router:
         if kind == "status":
             from . import recorder
             return Result(f"I only listen when you press F5. Recording is {'on' if recorder.enabled() else 'off'}.")
+        if kind in ("start_work", "goodnight"):
+            from . import config
+            from .actions import routines
+            return Result(getattr(routines, kind)(config.routine_settings()))
         if kind == "rec_off":
             from . import recorder
             recorder.set_enabled(False)

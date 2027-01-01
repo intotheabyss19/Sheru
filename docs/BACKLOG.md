@@ -10,8 +10,8 @@ instead of re-researching. **Status legend:** ✅ built · 🟡 partly built · 
 
 ### Power-user ideas (full brief: `docs/SHORTCUTS-POWER-USER.md`)
 Researched 2026-08-31, tailored to Yash. Only **OCR** was built; the rest are documented, not built:
-- 📋 **Start Work launcher** — open Ghostty/Docker/Zen/Obsidian/Spotify + Work Focus + volume; one hotkey. Sheru-runnable.
-- 📋 **Night wind-down** (Time-of-Day ~2:30am, self-running) — Sleep/DND + Dark + volume down + Low Power. Body Sheru-runnable as "goodnight".
+- 🟡 **Start Work launcher** — "start work" by voice is built (`src/sheru/actions/routines.py`); the hotkey is not.
+- 🟡 **Night wind-down** — "goodnight" by voice is built (same file); the self-running ~2:30am automation is not.
 - 📋 **NITS-WiFi automation** (Wi-Fi-join) — set College Focus + **flip Sheru to browser-fallback tier** on campus (Sophos CA). Self-firing.
 - 📋 **Screenshots watcher** (Folder trigger) — new screenshot → auto-OCR to clipboard / rename. Self-running.
 - 📋 **Toggle Dark Mode**, **Now Playing (Spotify)**, **Run over SSH** (RunPod/box), **batch image resize/convert** (Finder Quick Action).

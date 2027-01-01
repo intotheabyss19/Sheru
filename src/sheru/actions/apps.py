@@ -73,6 +73,12 @@ def open_app(name: str) -> str:
     return open_web(name)                # not an installed app -> it's a website / web service
 
 
+def launch(name: str) -> bool:
+    """Open an INSTALLED app and report success. Unlike open_app, never falls back to a website."""
+    app = resolve(name)
+    return bool(app) and subprocess.run(["open", "-a", app], capture_output=True, timeout=10).returncode == 0
+
+
 def open_web(name: str) -> str:
     """Open a non-installed target as a website in the user's DEFAULT browser (bare `open` honours the macOS
     default handler — Zen, Safari, whatever they set — not Sheru's automation browser)."""
