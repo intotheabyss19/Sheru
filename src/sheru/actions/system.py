@@ -12,10 +12,31 @@ def _osa(script: str) -> str:
     return subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=10).stdout.strip()
 
 
+def _osa_ok(script: str) -> bool:
+    """Run AppleScript and report whether it succeeded (for callers that must know, e.g. routines)."""
+    return subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=10).returncode == 0
+
+
+def apply_volume(percent: int) -> bool:
+    return _osa_ok(f"set volume output volume {max(0, min(100, int(percent)))}")
+
+
 def set_volume(percent: int) -> str:
     percent = max(0, min(100, int(percent)))
-    _osa(f"set volume output volume {percent}")
+    apply_volume(percent)
     return f"Volume {percent} percent."
+
+
+def dark_mode(on: bool = True) -> bool:
+    return _osa_ok('tell application "System Events" to tell appearance preferences to set dark mode to '
+                   + ("true" if on else "false"))
+
+
+def low_power_mode() -> bool:
+    """Turn on Low Power Mode. pmset needs root, and `sudo -n` NEVER prompts: it fails at once unless a sudoers
+    rule allows exactly this command without a password."""
+    return subprocess.run(["sudo", "-n", "/usr/bin/pmset", "-a", "lowpowermode", "1"],
+                          capture_output=True, text=True, timeout=10).returncode == 0
 
 
 def change_volume(delta: int) -> str:

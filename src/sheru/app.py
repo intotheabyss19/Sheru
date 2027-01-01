@@ -149,7 +149,7 @@ class Sheru:
                            artifact=getattr(res, "artifact", None))
             return res.speech
         if (res.tool and res.tool not in ("feedback_good", "feedback_bad", "stop", "help", "status",
-                                          "remember", "set_reply_lang", "set_voice")
+                                          "remember", "set_reply_lang", "set_voice", "start_work", "goodnight")
                 and self._is_voice_sink(sink) and res.speech and not res.handoff):
             self._act_n = getattr(self, "_act_n", 0) + 1     # occasionally ask for a rating (good/bad -> journal)
             if self._act_n % 4 == 0:
@@ -169,10 +169,11 @@ class Sheru:
         # gate below keep Sheru's own voice from re-triggering. (This replaces the old FIRE_AND_FORGET exclusion,
         # which forced an F5 press after every open/search/play — the #1 "continued conversation doesn't work".)
         tool = getattr(res, "tool", None)
-        if tool == "end_convo":                    # an explicit sign-off -> the voice loop stops after this turn
+        signs_off = tool in ("end_convo", "goodnight")
+        if signs_off:                              # an explicit sign-off -> the voice loop stops after this turn
             self._ended_convo = True
         asks_back = bool(res.speech) and res.speech.rstrip().endswith("?")   # a question needs time for a reply
-        keep_open = bool(res.speech) and tool != "end_convo"
+        keep_open = bool(res.speech) and not signs_off
         if self._is_voice_sink(sink) and (res.followup or asks_back or keep_open):
             self.allow_followup(25 if (res.followup or asks_back) else 20)   # keep listening >=20s (Yash's ask)
             log.info("mic RE-ARMED after tool=%s (continued conversation)", tool)

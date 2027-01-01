@@ -39,6 +39,29 @@ def update_profile(key: str, value) -> None:
     _P[key] = value
 
 
+ROUTINE_DEFAULTS = {
+    "work_apps": ["Ghostty", "Docker", "Zen", "Obsidian", "Spotify"], "work_volume": 50, "work_focus": "Work",
+    "night_volume": 15, "night_focus": "Sleep",
+}
+
+
+def routine_settings() -> dict:
+    """Settings for the "start work" / "goodnight" routines: profile.json values over ROUTINE_DEFAULTS, read fresh
+    each time. A value of the wrong type falls back to its default instead of breaking the routine."""
+    p = _profile()
+    out = {}
+    for key, default in ROUTINE_DEFAULTS.items():
+        v = p.get(key, default)
+        if isinstance(default, list):
+            ok = isinstance(v, list) and all(isinstance(x, str) and x.strip() for x in v)
+        elif isinstance(default, int):
+            ok = isinstance(v, int) and not isinstance(v, bool)
+        else:
+            ok = isinstance(v, str) and bool(v.strip())
+        out[key] = v if ok else default
+    return out
+
+
 PREFERENCES_FILE = DATA_DIR / "preferences.md"
 _PREFS_CACHE = {"mtime": None, "text": ""}
 
